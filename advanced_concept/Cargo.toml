@@ -1,0 +1,10 @@
+[package]
+name = "advanced_concept"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+num_cpus = "1.16.0"
+tokio = { version = "1", features = ["full"] }
+reqwest = "0.12.15"
+futures = "0.3.31"

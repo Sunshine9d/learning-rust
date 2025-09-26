@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WASM Log Parser</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h2>🦀 WASM Log Parser</h2>
+        <p>Powered by Rust & WebAssembly</p>
+    </div>
+
+    <div class="content">
+        <div class="input-group">
+            <label class="input-label" for="logInput">Log Entry</label>
+            <input
+                    type="text"
+                    id="logInput"
+                    class="input-field"
+                    value="Start info 2025-05-22T15:30:00Z"
+                    placeholder="Enter your log entry here..."
+            />
+        </div>
+
+        <button id="parseBtn" class="parse-btn">
+            <span class="status-indicator"></span>
+            Parse Log Entry
+        </button>
+
+        <div class="output-section">
+            <div class="output-label">Parsed Output</div>
+            <pre id="output" class="output"></pre>
+        </div>
+
+        <div class="demo-section">
+            <div class="demo-title">Demo Information</div>
+            <div class="demo-info">
+                <strong>Build Command:</strong> <code>wasm-pack build --target web</code><br>
+                <strong>Calculator Demo:</strong> 5 + 3 = 8, Calculator value: 42<br>
+                <strong>Status:</strong> WebAssembly module loaded successfully
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import init, { greet, add, Calculator, extra_log } from './pkg/wasm_log_extractor.js';
+
+    async function run() {
+        try {
+            await init();
+
+            // Demo the functions
+            greet("World");
+            console.log("5 + 3 =", add(5, 3));
+
+            const calc = new Calculator();
+            calc.add(42);
+            console.log("Calculator value:", calc.value);
+
+            // Set up the log parser
+            const logInput = document.getElementById('logInput');
+            const output = document.getElementById('output');
+            const parseBtn = document.getElementById('parseBtn');
+
+            parseBtn.addEventListener('click', () => {
+                try {
+                    const result = extra_log(logInput.value);
+                    output.textContent = JSON.stringify(result, null, 2);
+                    output.style.borderColor = '#10b981';
+                } catch (error) {
+                    output.textContent = `Error: ${error.message}`;
+                    output.style.borderColor = '#ef4444';
+                }
+            });
+
+            // Allow Enter key to trigger parsing
+            logInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    parseBtn.click();
+                }
+            });
+
+        } catch (error) {
+            console.error('Failed to initialize WASM module:', error);
+            document.querySelector('.demo-info').innerHTML =
+                `<strong style="color: #dc2626;">Error:</strong> Failed to load WebAssembly module - ${error.message}`;
+        }
+    }
+
+    run();
+</script>
+</body>
+</html>
